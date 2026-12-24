@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Site personnel statique au style géométrique nocturne, personnalisable via data.js."
+    />
+    <meta name="theme-color" content="#071426" />
+    <title>[TON_PSEUDO] — Espace Personnel</title>
+
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu-principal">Aller au contenu principal</a>
+
+    <!-- Fond ambiant fixe : coupes diagonales, particules et vagues SVG animées -->
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="slash-layer slash-layer--cobalt"></div>
+      <div class="slash-layer slash-layer--cyan"></div>
+      <div class="slash-layer slash-layer--edge"></div>
+      <div class="ambient-grid"></div>
+      <canvas id="particle-canvas" class="particle-canvas"></canvas>
+
+      <div class="waves-container">
+        <div class="wave-track wave-track--back">
+          <svg
+            class="wave-svg"
+            viewBox="0 0 1440 220"
+            preserveAspectRatio="none"
+            focusable="false"
+          >
+            <path
+              d="M0,128 C120,76 240,176 360,128 C480,80 600,176 720,128 C840,76 960,176 1080,128 C1200,80 1320,176 1440,128 L1440,220 L0,220 Z"
+            />
+          </svg>
+          <svg
+            class="wave-svg"
+            viewBox="0 0 1440 220"
+            preserveAspectRatio="none"
+            focusable="false"
+          >
+            <path
+              d="M0,128 C120,76 240,176 360,128 C480,80 600,176 720,128 C840,76 960,176 1080,128 C1200,80 1320,176 1440,128 L1440,220 L0,220 Z"
+            />
+          </svg>
+        </div>
+
+        <div class="wave-track wave-track--mid">
+          <svg
+            class="wave-svg"
+            viewBox="0 0 1440 200"
+            preserveAspectRatio="none"
+            focusable="false"
+          >
+            <path
+              d="M0,104 C180,164 360,44 540,104 C660,144 700,124 720,104 C900,164 1080,44 1260,104 C1380,144 1420,124 1440,104 L1440,200 L0,200 Z"
+            />
+          </svg>
+          <svg
+            class="wave-svg"
+            viewBox="0 0 1440 200"
+            preserveAspectRatio="none"
+            focusable="false"
+          >
+            <path
+              d="M0,104 C180,164 360,44 540,104 C660,144 700,124 720,104 C900,164 1080,44 1260,104 C1380,144 1420,124 1440,104 L1440,200 L0,200 Z"
+            />
+          </svg>
+        </div>
+
+        <div class="wave-track wave-track--front">
+          <svg
+            class="wave-svg"
+            viewBox="0 0 1440 160"
+            preserveAspectRatio="none"
+            focusable="false"
+          >
+            <path
+              d="M0,92 C140,42 260,132 360,92 C460,52 600,136 720,92 C860,42 980,132 1080,92 C1180,52 1320,136 1440,92 L1440,160 L0,160 Z"
+            />
+          </svg>
+          <svg
+            class="wave-svg"
+            viewBox="0 0 1440 160"
+            preserveAspectRatio="none"
+            focusable="false"
+          >
+            <path
+              d="M0,92 C140,42 260,132 360,92 C460,52 600,136 720,92 C860,42 980,132 1080,92 C1180,52 1320,136 1440,92 L1440,160 L0,160 Z"
+            />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voile de transition diagonale lors du changement d'onglet -->
+    <div id="tab-wipe" class="tab-wipe" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="brand-mark">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="32" height="32" focusable="false">
+              <polygon
+                points="20,2 38,20 20,38 2,20"
+                fill="#071426"
+                stroke="#00e5ff"
+                stroke-width="2"
+              />
+              <path
+                d="M22 10 A10 10 0 1 0 22 30 A7.2 7.2 0 1 1 22 10 Z"
+                fill="#a8f0ff"
+              />
+              <polygon points="27,13 29.5,15.5 27,18 24.5,15.5" fill="#00e5ff" />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span id="brand-code" class="brand-code">SYS // 03</span>
+            <span id="brand-name" class="brand-name">[TON_PSEUDO]</span>
+          </div>
+        </div>
+
+        <nav class="site-nav" aria-label="Navigation principale">
+          <div class="tab-list" role="tablist" aria-label="Sections du site">
+            <button
+              id="tab-accueil"
+              class="tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-accueil"
+              tabindex="0"
+              data-tab="accueil"
+            >
+              <span class="tab-label">Accueil</span>
+            </button>
+            <button
+              id="tab-profil"
+              class="tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-profil"
+              tabindex="-1"
+              data-tab="profil"
+            >
+              <span class="tab-label">Profil &amp; Stats</span>
+            </button>
+            <button
+              id="tab-projets"
+              class="tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-projets"
+              tabindex="-1"
+              data-tab="projets"
+            >
+              <span class="tab-label">Projets &amp; Passions</span>
+            </button>
+            <button
+              id="tab-liens"
+              class="tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-liens"
+              tabindex="-1"
+              data-tab="liens"
+            >
+              <span class="tab-label">Liens</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- Widget HUD ambiant : date en français + phase lunaire SVG dynamique -->
+        <aside class="hud-widget" aria-label="Date du jour et phase lunaire">
+          <div class="hud-frame">
+            <div class="hud-surface">
+              <div class="hud-date-block">
+                <div class="hud-date-top">
+                  <span id="hud-weekday" class="hud-weekday">JEU.</span>
+                  <span id="hud-year" class="hud-year">2026</span>
+                </div>
+                <div id="hud-date" class="hud-date">24 DÉC.</div>
+              </div>
+
+              <div class="hud-divider" aria-hidden="true"></div>
+
+              <div class="hud-moon-block">
+                <div
+                  id="hud-moon-svg"
+                  class="hud-moon-svg"
+                  role="img"
+                  aria-label="Phase lunaire du jour"
+                ></div>
+                <div class="hud-moon-meta">
+                  <span id="hud-moon-label" class="hud-moon-label">Phase</span>
+                  <span id="hud-moon-illum" class="hud-moon-illum">-- %</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </header>
+
+      <main id="contenu-principal" class="main-stage" tabindex="-1">
+        <!-- ======================== ONGLET 1 : ACCUEIL ======================== -->
+        <section
+          id="panel-accueil"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tab-accueil"
+          data-panel="accueil"
+        >
+          <div class="hero-layout">
+            <div class="hero-content">
+              <div class="status-pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="hero-status">STATUT // EN LIGNE</span>
+              </div>
+
+              <p id="hero-greeting" class="hero-eyebrow">ESPACE PERSONNEL</p>
+              <h1 id="hero-handle" class="hero-title">[TON_PSEUDO]</h1>
+              <p id="hero-tagline" class="hero-tagline">[TA_PHRASE_D_ACCROCHE]</p>
+
+              <div class="chamfer-frame chamfer-frame--subtle hero-intro-frame">
+                <div class="chamfer-surface hero-intro-surface">
+                  <p id="hero-intro" class="hero-intro"></p>
+                  <ul id="hero-highlights" class="chip-list" aria-label="Domaines clés"></ul>
+                </div>
+              </div>
+
+              <div
+                id="hero-actions"
+                class="hero-actions"
+                aria-label="Navigation rapide"
+              ></div>
+            </div>
+
+            <!-- Emblème géométrique original (100% SVG, aucune image externe) -->
+            <div class="hero-visual" aria-hidden="true">
+              <div class="reticle-wrap">
+                <svg class="hero-reticle" viewBox="0 0 360 360" focusable="false">
+                  <defs>
+                    <linearGradient id="reticleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#a8f0ff" stop-opacity="0.95" />
+                      <stop offset="50%" stop-color="#00e5ff" stop-opacity="0.85" />
+                      <stop offset="100%" stop-color="#1446a0" stop-opacity="0.45" />
+                    </linearGradient>
+                    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.32" />
+                      <stop offset="65%" stop-color="#1446a0" stop-opacity="0.16" />
+                      <stop offset="100%" stop-color="#071426" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+
+                  <circle cx="180" cy="180" r="154" fill="url(#coreGlow)" />
+
+                  <g class="reticle-ring-outer">
+                    <circle
+                      cx="180"
+                      cy="180"
+                      r="148"
+                      fill="none"
+                      stroke="#1446a0"
+                      stroke-width="2"
+                      stroke-dasharray="28 10 8 10"
+                      opacity="0.85"
+                    />
+                    <circle
+                      cx="180"
+                      cy="180"
+                      r="136"
+                      fill="none"
+                      stroke="#00e5ff"
+                      stroke-width="1.2"
+                      stroke-dasharray="2 10"
+                      opacity="0.7"
+                    />
+                  </g>
+
+                  <g class="reticle-ring-inner">
+                    <polygon
+                      points="180,54 306,180 180,306 54,180"
+                      fill="none"
+                      stroke="url(#reticleGrad)"
+                      stroke-width="2.2"
+                    />
+                    <polygon
+                      points="180,82 278,180 180,278 82,180"
+                      fill="rgba(12, 32, 61, 0.45)"
+                      stroke="#a8f0ff"
+                      stroke-width="1.2"
+                      opacity="0.9"
+                    />
+                  </g>
+
+                  <!-- Croissants & axes géométriques originaux -->
+                  <line x1="18" y1="180" x2="342" y2="180" stroke="#00e5ff" stroke-width="1" opacity="0.35" />
+                  <line x1="180" y1="18" x2="180" y2="342" stroke="#00e5ff" stroke-width="1" opacity="0.35" />
+                  <line x1="68" y1="292" x2="292" y2="68" stroke="#a8f0ff" stroke-width="1.4" opacity="0.45" />
+
+                  <path
+                    d="M196 122 A58 58 0 1 0 196 238 A40 40 0 1 1 196 122 Z"
+                    fill="url(#reticleGrad)"
+                  />
+                  <polygon points="228,150 238,160 228,170 218,160" fill="#f4f9ff" />
+                  <polygon points="180,28 186,38 180,48 174,38" fill="#00e5ff" />
+                  <polygon points="180,312 186,322 180,332 174,322" fill="#a8f0ff" />
+
+                  <text
+                    x="180"
+                    y="102"
+                    text-anchor="middle"
+                    fill="#a8f0ff"
+                    font-family="Barlow Condensed, sans-serif"
+                    font-size="13"
+                    font-weight="700"
+                    letter-spacing="4"
+                  >
+                    NORD // 00
+                  </text>
+                </svg>
+
+                <div class="reticle-caption">
+                  <span id="hero-emblem-code" class="reticle-code">INTERFACE // 01</span>
+                  <span id="hero-emblem-caption" class="reticle-label">MODE NOCTURNE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ONGLET 2 : PROFIL & STATS ==================== -->
+        <section
+          id="panel-profil"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tab-profil"
+          data-panel="profil"
+          hidden
+        >
+          <div class="section-header">
+            <p id="profile-eyebrow" class="section-eyebrow">FICHE // 02</p>
+            <h2 id="profile-title" class="section-title">Profil &amp; Stats</h2>
+            <p id="profile-subtitle" class="section-subtitle"></p>
+          </div>
+
+          <div class="profile-grid">
+            <div class="chamfer-frame profile-bio-frame">
+              <div class="chamfer-surface profile-bio-surface">
+                <h3 id="profile-bio-title" class="panel-heading">À propos</h3>
+                <div id="profile-bio-body" class="bio-body"></div>
+
+                <div class="meta-divider" aria-hidden="true"></div>
+                <div id="profile-meta-cards" class="meta-grid"></div>
+              </div>
+            </div>
+
+            <div class="chamfer-frame chamfer-frame--accent profile-stats-frame">
+              <div class="chamfer-surface profile-stats-surface">
+                <div class="stats-head">
+                  <div>
+                    <h3 id="stats-title" class="panel-heading">Radar des domaines</h3>
+                    <p id="stats-subtitle" class="stats-subtitle"></p>
+                  </div>
+                </div>
+
+                <div class="radar-stage">
+                  <div
+                    id="radar-chart"
+                    class="radar-chart"
+                    role="img"
+                    aria-label="Graphique radar des domaines d'intérêt"
+                  ></div>
+                </div>
+
+                <ul id="stats-bars" class="stats-bars" aria-label="Détail des domaines"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================== ONGLET 3 : PROJETS & PASSIONS ================== -->
+        <section
+          id="panel-projets"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tab-projets"
+          data-panel="projets"
+          hidden
+        >
+          <div class="section-header section-header--split">
+            <div>
+              <p id="projects-eyebrow" class="section-eyebrow">ARCHIVES // 03</p>
+              <h2 id="projects-title" class="section-title">Projets &amp; Passions</h2>
+              <p id="projects-subtitle" class="section-subtitle"></p>
+            </div>
+
+            <div class="filter-bar" role="group" aria-label="Filtrer par catégorie">
+              <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
+                <span>Tout</span>
+              </button>
+              <button class="filter-btn" type="button" data-filter="projet" aria-pressed="false">
+                <span>Projets</span>
+              </button>
+              <button class="filter-btn" type="button" data-filter="passion" aria-pressed="false">
+                <span>Passions</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="projects-grid" class="projects-grid"></div>
+        </section>
+
+        <!-- ======================== ONGLET 4 : LIENS ======================== -->
+        <section
+          id="panel-liens"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tab-liens"
+          data-panel="liens"
+          hidden
+        >
+          <div class="section-header">
+            <p id="links-eyebrow" class="section-eyebrow">RÉSEAU // 04</p>
+            <h2 id="links-title" class="section-title">Liens</h2>
+            <p id="links-subtitle" class="section-subtitle"></p>
+          </div>
+
+          <div id="links-grid" class="links-grid"></div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-line" aria-hidden="true"></div>
+        <div class="footer-content">
+          <p id="footer-text" class="footer-text"></p>
+          <p id="footer-note" class="footer-note"></p>
+        </div>
+      </footer>
+    </div>
+
+    <noscript>
+      <div class="noscript-banner">
+        JavaScript est nécessaire pour charger les données de <code>data.js</code>,
+        afficher la phase lunaire dynamique et générer le graphique radar.
+      </div>
+    </noscript>
+
+    <!-- Ordre impératif : data.js puis app.js (chemins strictement relatifs) -->
+    <script src="./data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

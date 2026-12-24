@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Icône géométrique lunaire">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c203d" />
+      <stop offset="100%" stop-color="#071426" />
+    </linearGradient>
+    <linearGradient id="blade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a8f0ff" />
+      <stop offset="48%" stop-color="#00e5ff" />
+      <stop offset="100%" stop-color="#1446a0" />
+    </linearGradient>
+  </defs>
+  <polygon points="14,4 56,4 60,14 60,50 50,60 8,60 4,50 4,14" fill="url(#bg)" stroke="#00e5ff" stroke-width="2.5" />
+  <polygon points="32,10 52,32 32,54 12,32" fill="none" stroke="#1446a0" stroke-width="2.5" opacity="0.85" />
+  <path d="M35 16 A16 16 0 1 0 35 48 A11.5 11.5 0 1 1 35 16 Z" fill="url(#blade)" />
+  <polygon points="44,21 48,25 44,29 40,25" fill="#f4f9ff" />
+  <line x1="12" y1="50" x2="26" y2="50" stroke="#00e5ff" stroke-width="2" opacity="0.8" />
+</svg>
